@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>АКТИВНОСТИ // терминал</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-void: #00090b;
+        --bg-panel: #031e26;
+        --bg-panel-2: #062b35;
+        --bg-panel-3: #0a3641;
+        --line: #0f4a56;
+        --line-soft: #0a3641;
+        --text-hi: #d8f5f0;
+        --text: #9fd8d1;
+        --text-dim: #4c7a78;
+        --cyan: #2ee6d6;
+        --cyan-glow: #2ee6d688;
+        --yellow: #e0b93c;
+        --red: #ff4d5e;
+        --red-glow: #ff4d5e99;
+        --green: #4fe08a;
+        --magenta: #ff5cd6;
+        --radius: 10px;
+        --font-display: "Orbitron", sans-serif;
+        --font-mono: "JetBrains Mono", "Courier New", monospace;
+        --font-emoji:
+          "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
+          "Segoe UI Symbol", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 20% -10%, #063842 0%, transparent 55%),
+          radial-gradient(ellipse at 90% 110%, #3a0f3a22 0%, transparent 50%),
+          repeating-linear-gradient(
+            0deg,
+            #ffffff05 0px,
+            #ffffff05 1px,
+            transparent 1px,
+            transparent 3px
+          ),
+          var(--bg-void);
+        color: var(--text);
+        font-family: var(--font-mono);
+        padding-bottom: 100px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      ::selection {
+        background: var(--cyan);
+        color: #00191c;
+      }
+
+      /* ---------- header ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: linear-gradient(180deg, var(--bg-void) 70%, transparent);
+        padding: 22px clamp(14px, 4vw, 40px) 14px;
+        border-bottom: 1px solid var(--line-soft);
+        backdrop-filter: blur(6px);
+      }
+      .header-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .brand h1 {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: clamp(20px, 4vw, 30px);
+        letter-spacing: 2px;
+        margin: 0;
+        color: var(--text-hi);
+        text-shadow: 0 0 14px var(--cyan-glow);
+      }
+      .brand h1 .caret {
+        display: inline-block;
+        width: 2px;
+        height: 0.72em;
+        margin-left: 4px;
+        vertical-align: -0.08em;
+        background: var(--cyan);
+        box-shadow: 0 0 6px var(--cyan-glow);
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .brand .sub {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--text-dim);
+      }
+      .sys-stats {
+        display: flex;
+        gap: 16px;
+        font-size: 11px;
+        letter-spacing: 1px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+      }
+      .sys-stats b {
+        color: var(--cyan);
+        font-weight: 600;
+      }
+      .sys-stats .warn b {
+        color: var(--yellow);
+      }
+      .sys-stats .crit b {
+        color: var(--red);
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+      }
+      .icon-btn {
+        background: var(--bg-panel-2);
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          0.15s border-color,
+          0.15s color,
+          0.15s box-shadow;
+      }
+      .icon-btn:hover {
+        border-color: var(--cyan);
+        color: var(--text-hi);
+        box-shadow:
+          0 0 10px #00000000,
+          0 0 12px var(--cyan-glow);
+      }
+      .icon-btn:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 2px;
+      }
+
+      /* ---------- list ---------- */
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 20px clamp(12px, 4vw, 40px);
+      }
+
+      .empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-dim);
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        font-size: 13px;
+        letter-spacing: 0.5px;
+      }
+      .empty b {
+        color: var(--cyan);
+        display: block;
+        font-family: var(--font-display);
+        font-size: 16px;
+        margin-bottom: 8px;
+        letter-spacing: 2px;
+      }
+
+      .card {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: linear-gradient(
+          180deg,
+          var(--bg-panel) 0%,
+          var(--bg-panel-2) 100%
+        );
+        border: 1px solid var(--line-soft);
+        border-left: 3px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition:
+          0.15s border-color,
+          0.15s transform;
+      }
+      .card:hover {
+        border-color: var(--line);
+        transform: translateY(-1px);
+      }
+      .card.status-dead {
+        border-left-color: var(--red);
+        animation: pulse-red 2.2s ease-in-out infinite;
+      }
+      .card.status-required {
+        border-left-color: var(--red);
+      }
+      .card.status-desired {
+        border-left-color: var(--yellow);
+      }
+      .card.status-ok {
+        border-left-color: var(--green);
+      }
+      .card.status-new {
+        border-left-color: var(--text-dim);
+      }
+
+      @keyframes pulse-red {
+        0%,
+        100% {
+          box-shadow: inset 0 0 0px #ff4d5e00;
+        }
+        50% {
+          box-shadow: inset 0 0 22px -4px var(--red-glow);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card.status-dead {
+          animation: none;
+        }
+        .brand h1 .caret {
+          animation: none;
+          opacity: 1;
+        }
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+
+      .emoji-frame {
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-family: var(--font-emoji), var(--font-mono);
+        background: var(--bg-panel-3);
+        border: 1px solid var(--line);
+        clip-path: polygon(
+          15% 0,
+          85% 0,
+          100% 15%,
+          100% 85%,
+          85% 100%,
+          15% 100%,
+          0 85%,
+          0 15%
+        );
+      }
+
+      .card-body {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .card-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .card-title {
+        color: var(--text-hi);
+        font-weight: 600;
+        font-size: 14.5px;
+      }
+      .card-desc {
+        color: var(--text-dim);
+        font-size: 12px;
+        margin-top: 3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .card-meter {
+        flex: 0 0 auto;
+        width: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .meter-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--bg-void);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        position: relative;
+      }
+      .meter-fill {
+        height: 100%;
+        border-radius: 4px 0 0 4px;
+        transition: width 0.3s ease;
+      }
+      .meter-fill.ok {
+        background: linear-gradient(90deg, #2fae6c, var(--green));
+        box-shadow: 0 0 8px #4fe08a66;
+      }
+      .meter-fill.desired {
+        background: linear-gradient(90deg, #a3820f, var(--yellow));
+        box-shadow: 0 0 8px #e0b93c66;
+      }
+      .meter-fill.required,
+      .meter-fill.dead {
+        background: linear-gradient(90deg, #a3222e, var(--red));
+        box-shadow: 0 0 8px var(--red-glow);
+      }
+      .meter-fill.new {
+        background: linear-gradient(90deg, #2a4c4a, var(--text-dim));
+      }
+
+      .meter-label {
+        font-size: 10px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        text-align: right;
+      }
+      .meter-label.ok {
+        color: var(--green);
+      }
+      .meter-label.desired {
+        color: var(--yellow);
+      }
+      .meter-label.required,
+      .meter-label.dead {
+        color: var(--red);
+      }
+      .meter-label.new {
+        color: var(--text-dim);
+      }
+      .meter-pct {
+        font-size: 10px;
+        color: var(--text-dim);
+      }
+
+      @media (max-width: 560px) {
+        .card {
+          flex-wrap: wrap;
+        }
+        .card-meter {
+          width: 100%;
+          align-items: stretch;
+          margin-top: 4px;
+        }
+        .meter-label {
+          text-align: left;
+        }
+        .confirm-btn {
+          width: 100%;
+          margin-top: 2px;
+        }
+      }
+
+      /* ---------- confirm-to-complete button ---------- */
+      .confirm-btn {
+        position: relative;
+        flex: 0 0 auto;
+        width: 132px;
+        height: 40px;
+        align-self: center;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: var(--bg-panel-3);
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        -webkit-user-select: none;
+        transition:
+          border-color 0.15s,
+          background 0.2s,
+          color 0.2s,
+          box-shadow 0.2s;
+      }
+      .confirm-btn:hover {
+        border-color: var(--cyan);
+        color: var(--text-hi);
+      }
+      .confirm-btn .confirm-label {
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .confirm-btn.armed {
+        border-color: var(--yellow);
+        color: var(--yellow);
+        background: #241c04;
+        box-shadow: 0 0 12px #e0b93c55;
+        animation: armed-pulse 1s ease-in-out infinite;
+      }
+      .confirm-btn.done-today {
+        border-color: var(--green);
+        background: #0a2a1c;
+        color: var(--green);
+      }
+      .confirm-btn.done-today:hover {
+        border-color: var(--green);
+        color: var(--green);
+      }
+      @keyframes armed-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 8px #e0b93c40;
+        }
+        50% {
+          box-shadow: 0 0 16px #e0b93c99;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .confirm-btn.armed {
+          animation: none;
+        }
+      }
+
+      /* ---------- fab ---------- */
+      .fab {
+        position: fixed;
+        right: max(20px, env(safe-area-inset-right));
+        bottom: max(20px, env(safe-area-inset-bottom));
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #0d5460,
+          var(--bg-panel-2)
+        );
+        border: 1px solid var(--cyan);
+        color: var(--cyan);
+        font-size: 28px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 30;
+        box-shadow:
+          0 0 18px var(--cyan-glow),
+          0 4px 14px #00000080;
+        transition: 0.15s transform;
+      }
+      .fab:hover {
+        transform: scale(1.06);
+      }
+      .fab:active {
+        transform: scale(0.96);
+      }
+
+      /* ---------- modal ---------- */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: #000a0cd9;
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        padding: 16px;
+      }
+      .overlay[hidden] {
+        display: none;
+      }
+      .modal {
+        width: 100%;
+        max-width: 460px;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: linear-gradient(180deg, var(--bg-panel) 0%, #021419 100%);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px clamp(16px, 4vw, 26px);
+        box-shadow:
+          0 0 40px #00000090,
+          0 0 1px var(--cyan);
+      }
+      .modal h2 {
+        font-family: var(--font-display);
+        font-size: 16px;
+        letter-spacing: 2px;
+        color: var(--text-hi);
+        margin: 0 0 4px;
+        text-transform: uppercase;
+      }
+      .modal .modal-sub {
+        font-size: 11px;
+        color: var(--text-dim);
+        margin-bottom: 0;
+        letter-spacing: 0.5px;
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .modal-close {
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        background: var(--bg-panel-2);
+        border: 1px solid var(--line);
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          0.15s border-color,
+          0.15s color;
+      }
+      .modal-close:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+      .field label {
+        display: block;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--cyan);
+        margin-bottom: 6px;
+      }
+      .field-row {
+        display: flex;
+        gap: 10px;
+      }
+      .field-row .field {
+        flex: 1;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      textarea {
+        width: 100%;
+        background: var(--bg-void);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--text-hi);
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        padding: 9px 11px;
+      }
+      input[type="text"]:focus,
+      input[type="number"]:focus,
+      textarea:focus {
+        border-color: var(--cyan);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 60px;
+      }
+      .emoji-input {
+        width: 64px;
+        text-align: center;
+        font-size: 22px;
+        font-family: var(--font-emoji), var(--font-mono);
+      }
+      .hint {
+        font-size: 10px;
+        color: var(--text-dim);
+        margin-top: 5px;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 11px 14px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        border: 1px solid var(--line);
+        background: var(--bg-panel-2);
+        color: var(--text);
+        transition: 0.15s;
+      }
+      .btn:hover {
+        border-color: var(--cyan);
+        color: var(--text-hi);
+      }
+      .btn.primary {
+        background: linear-gradient(90deg, #0c6e63, #0f8a76);
+        border-color: var(--cyan);
+        color: #00211d;
+        font-weight: 700;
+      }
+      .btn.primary:hover {
+        box-shadow: 0 0 14px var(--cyan-glow);
+      }
+      .btn.danger {
+        border-color: #7a2530;
+        color: var(--red);
+        background: #1c090d;
+      }
+      .btn.danger:hover {
+        border-color: var(--red);
+        box-shadow: 0 0 14px var(--red-glow);
+      }
+      .btn.ghost {
+        background: transparent;
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--line-soft);
+        margin: 16px 0;
+      }
+
+      .status-line {
+        font-size: 11px;
+        color: var(--text-dim);
+        margin-bottom: 10px;
+      }
+      .status-line b {
+        color: var(--text-hi);
+      }
+
+      .emoji-glyph-img {
+        height: 1em;
+        width: 1em;
+        vertical-align: -0.15em;
+        margin: 0;
+        display: inline-block;
+      }
+      .emoji-frame .emoji-glyph-img {
+        height: 1.15em;
+        width: 1.15em;
+        vertical-align: -0.2em;
+      }
+      .emoji-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .emoji-preview {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-panel-3);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-size: 22px;
+        font-family: var(--font-emoji), var(--font-mono);
+      }
+      .emoji-preview .emoji-glyph-img {
+        height: 1.2em;
+        width: 1.2em;
+        margin: 0;
+      }
+
+      #fileInput {
+        display: none;
+      }
+
+      footer.credits {
+        text-align: center;
+        font-size: 10px;
+        color: var(--text-dim);
+        padding: 20px;
+        letter-spacing: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <h1>&gt; АКТИВНОСТИ<span class="caret"></span></h1>
+          <div class="sub">системный мониторинг регулярных активностей</div>
+        </div>
+        <div class="sys-stats" id="sysStats"></div>
+        <div class="toolbar">
+          <button class="icon-btn" id="exportBtn" title="Экспорт JSON">
+            ⭳ export
+          </button>
+          <button class="icon-btn" id="importBtn" title="Импорт JSON">
+            ⭱ import
+          </button>
+          <input type="file" id="fileInput" accept="application/json" />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="list"></div>
+    </main>
+
+    <footer class="credits">
+      // LOCALSTORAGE :: 100 SLOTS MAX (SOFT LIMIT) // v1.0
+    </footer>
+
+    <button class="fab" id="addFabBtn" aria-label="Добавить активность">
+      +
+    </button>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <div>
+            <h2 id="modalTitle">Новая активность</h2>
+            <div class="modal-sub" id="modalSub">
+              Заполни параметры — они попадут в реестр.
+            </div>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            id="modalCloseBtn"
+            aria-label="Закрыть"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="status-line" id="editStatusLine" hidden></div>
+
+        <div class="field">
+          <label for="fEmoji">Иконка (emoji)</label>
+          <div class="emoji-input-wrap">
+            <input
+              type="text"
+              id="fEmoji"
+              class="emoji-input"
+              maxlength="8"
+              placeholder="🏋️"
+            />
+            <div class="emoji-preview" id="fEmojiPreview">
+              <span class="emoji-glyph" data-emoji="❔">❔</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fName">Название</label>
+          <input
+            type="text"
+            id="fName"
+            maxlength="60"
+            placeholder="Тренировка"
+          />
+        </div>
+
+        <div class="field">
+          <label for="fDesc">Описание</label>
+          <textarea
+            id="fDesc"
+            maxlength="200"
+            placeholder="Короткое пояснение сути активности"
+          ></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fRec">Рекомендуемый интервал, дней</label>
+            <input type="number" id="fRec" min="1" step="1" value="3" />
+          </div>
+          <div class="field">
+            <label for="fCrit">Крайний интервал, дней</label>
+            <input type="number" id="fCrit" min="1" step="1" value="7" />
+          </div>
+        </div>
+        <div class="hint">
+          Крайний интервал должен быть больше рекомендуемого.
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="modal-actions">
+          <button class="btn primary" id="saveBtn">Сохранить</button>
+          <button class="btn ghost" id="cancelBtn">Отмена</button>
+        </div>
+        <div class="modal-actions" id="editOnlyActions" hidden>
+          <button class="btn" id="doneBtn">✓ Отметить выполненным</button>
+          <button class="btn danger" id="deleteBtn">Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "cyber_activities_v1";
+        const DAY_MS = 86400000;
+
+        /* ---------- storage ---------- */
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return { activities: [] };
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.activities))
+              return { activities: [] };
+            return parsed;
+          } catch (e) {
+            console.error("Ошибка чтения localStorage", e);
+            return { activities: [] };
+          }
+        }
+        function saveState() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        let state = loadState();
+        let editingId = null; // null = создание новой
+
+        function uid() {
+          return (
+            "a_" +
+            Date.now().toString(36) +
+            "_" +
+            Math.random().toString(36).slice(2, 8)
+          );
+        }
+
+        /* ---------- status calc ---------- */
+        function getStatus(act) {
+          const now = Date.now();
+          if (!act.lastDone) {
+            return {
+              key: "new",
+              percent: 100,
+              label: "ещё не выполнялась ни разу",
+            };
+          }
+          const elapsedDays = (now - act.lastDone) / DAY_MS;
+          const crit = act.critDays;
+          const rec = act.recDays;
+          let percent = 100 - (elapsedDays / crit) * 100;
+          percent = Math.max(0, Math.min(100, percent));
+
+          if (elapsedDays >= crit) {
+            return {
+              key: "dead",
+              percent: 0,
+              label: "повтор обязателен — активность «мертва»",
+            };
+          }
+          if (elapsedDays >= crit * 0.5) {
+            return { key: "required", percent, label: "повтор обязателен" };
+          }
+          if (elapsedDays >= rec) {
+            return { key: "desired", percent, label: "повтор желателен" };
+          }
+          return { key: "ok", percent, label: "повтор не требуется" };
+        }
+
+        const STATUS_RANK = { dead: 0, required: 1, desired: 2, ok: 3, new: 4 };
+
+        /* ---------- rendering ---------- */
+        const listEl = document.getElementById("list");
+        const sysStatsEl = document.getElementById("sysStats");
+
+        function render() {
+          const acts = state.activities.slice();
+
+          // системная статистика
+          let deadN = 0,
+            reqN = 0,
+            desN = 0;
+          acts.forEach((a) => {
+            const s = getStatus(a).key;
+            if (s === "dead") deadN++;
+            else if (s === "required") reqN++;
+            else if (s === "desired") desN++;
+          });
+          sysStatsEl.innerHTML = `
+      <span>всего: <b>${acts.length}</b></span>
+      <span class="crit">критично: <b>${deadN + reqN}</b></span>
+      <span class="warn">желательно: <b>${desN}</b></span>
+    `;
+
+          if (acts.length === 0) {
+            listEl.innerHTML = `<div class="empty"><b>РЕЕСТР ПУСТ</b>Нажми «+» внизу справа, чтобы добавить первую активность.</div>`;
+            return;
+          }
+
+          acts.sort((a, b) => {
+            const sa = getStatus(a),
+              sb = getStatus(b);
+            const r = STATUS_RANK[sa.key] - STATUS_RANK[sb.key];
+            if (r !== 0) return r;
+            return sa.percent - sb.percent;
+          });
+
+          listEl.innerHTML = acts
+            .map((act) => {
+              const s = getStatus(act);
+              const pct = Math.round(s.percent);
+              return `
+        <div class="card status-${s.key}" data-id="${act.id}">
+          <div class="emoji-frame"><span class="emoji-glyph" data-emoji="${escapeHtml(act.emoji || "❔")}">${escapeHtml(act.emoji || "❔")}</span></div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <div class="card-title">${escapeHtml(act.name)}</div>
+            </div>
+            <div class="card-desc">${escapeHtml(act.desc || "")}</div>
+          </div>
+          <div class="card-meter">
+            <div class="meter-track"><div class="meter-fill ${s.key}" style="width:${pct}%"></div></div>
+            <div class="meter-label ${s.key}">${s.label}</div>
+            <div class="meter-pct">${pct}%</div>
+          </div>
+          <button type="button" class="confirm-btn ${isDoneToday(act) ? "done-today" : ""}" data-hold-id="${act.id}" aria-label="Нажми дважды, чтобы отметить выполненным">
+            <span class="confirm-label">${isDoneToday(act) ? "Выполнено" : "Выполнить"}</span>
+          </button>
+        </div>
+      `;
+            })
+            .join("");
+
+          renderEmojis(listEl);
+
+          listEl.querySelectorAll(".card").forEach((card) => {
+            card.addEventListener("click", () => openModal(card.dataset.id));
+          });
+
+          listEl.querySelectorAll(".confirm-btn").forEach((btn) => {
+            const act = state.activities.find(
+              (a) => a.id === btn.dataset.holdId,
+            );
+            if (act) attachConfirmHandlers(btn, act);
+          });
+        }
+
+        const CONFIRM_TIMEOUT_MS = 3000;
+        let armedReset = null;
+
+        document.addEventListener("click", () => {
+          if (armedReset) armedReset();
+        });
+
+        function isDoneToday(act) {
+          if (!act.lastDone) return false;
+          const d1 = new Date(act.lastDone);
+          const d2 = new Date();
+          return (
+            d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth() &&
+            d1.getDate() === d2.getDate()
+          );
+        }
+
+        function attachConfirmHandlers(btn, act) {
+          const label = btn.querySelector(".confirm-label");
+          let timerId = null;
+
+          function reset() {
+            clearTimeout(timerId);
+            btn.classList.remove("armed");
+            label.textContent = isDoneToday(act) ? "Выполнено" : "Выполнить";
+            if (armedReset === reset) armedReset = null;
+          }
+
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (btn.classList.contains("armed")) {
+              clearTimeout(timerId);
+              armedReset = null;
+              act.lastDone = Date.now();
+              saveState();
+              btn.classList.remove("armed");
+              btn.classList.add("done-today");
+              label.textContent = "Выполнено";
+              setTimeout(render, 550);
+            } else {
+              if (armedReset) armedReset();
+              btn.classList.add("armed");
+              label.textContent = "Подтвердите";
+              timerId = setTimeout(reset, CONFIRM_TIMEOUT_MS);
+              armedReset = reset;
+            }
+          });
+        }
+
+        function escapeHtml(str) {
+          const d = document.createElement("div");
+          d.textContent = str ?? "";
+          return d.innerHTML;
+        }
+
+        const EMOJI_SVG_BASE =
+          "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/";
+
+        // Разбивает строку на unicode code points (корректно для суррогатных пар,
+        // в отличие от простого перебора по индексам строки).
+        function toCodePoints(str) {
+          const points = [];
+          for (const ch of str) {
+            points.push(ch.codePointAt(0).toString(16));
+          }
+          return points;
+        }
+
+        // Рендерит один emoji-элемент (span[data-emoji]) как SVG-картинку по кодпоинтам.
+        // Если картинка не грузится (нет сети / нет такого файла) — молча остаётся
+        // нативный текстовый fallback, который уже лежит внутри элемента.
+        function applyEmojiImage(el) {
+          if (!el) return;
+          const raw = el.dataset.emoji || "❔";
+          const codes = toCodePoints(raw);
+          if (!codes.length) return;
+
+          const primaryUrl = EMOJI_SVG_BASE + codes.join("-") + ".svg";
+          const codesNoVS16 = codes.filter((c) => c !== "fe0f"); // некоторые эмодзи хранятся без variation selector
+          const secondaryUrl =
+            codesNoVS16.length !== codes.length && codesNoVS16.length
+              ? EMOJI_SVG_BASE + codesNoVS16.join("-") + ".svg"
+              : null;
+
+          const img = new Image();
+          img.className = "emoji-glyph-img";
+          img.alt = raw;
+          img.draggable = false;
+          img.onload = () => {
+            el.textContent = "";
+            el.appendChild(img);
+          };
+          img.onerror = () => {
+            if (secondaryUrl && img.src !== secondaryUrl) {
+              img.src = secondaryUrl;
+            }
+            // иначе оставляем нативный текст как есть — деградация без ошибок
+          };
+          img.src = primaryUrl;
+        }
+
+        function renderEmojis(root) {
+          root.querySelectorAll(".emoji-glyph").forEach(applyEmojiImage);
+        }
+
+        /* ---------- modal ---------- */
+        const overlay = document.getElementById("overlay");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalSub = document.getElementById("modalSub");
+        const editStatusLine = document.getElementById("editStatusLine");
+        const fEmoji = document.getElementById("fEmoji");
+        const fEmojiPreview = document.getElementById("fEmojiPreview");
+
+        function updateEmojiPreview() {
+          const val = fEmoji.value.trim() || "❔";
+          const safe = escapeHtml(val);
+          fEmojiPreview.innerHTML = `<span class="emoji-glyph" data-emoji="${safe}">${safe}</span>`;
+          applyEmojiImage(fEmojiPreview.querySelector(".emoji-glyph"));
+        }
+        fEmoji.addEventListener("input", updateEmojiPreview);
+        const fName = document.getElementById("fName");
+        const fDesc = document.getElementById("fDesc");
+        const fRec = document.getElementById("fRec");
+        const fCrit = document.getElementById("fCrit");
+        const editOnlyActions = document.getElementById("editOnlyActions");
+
+        function openModal(id) {
+          editingId = id || null;
+          if (id) {
+            const act = state.activities.find((a) => a.id === id);
+            if (!act) return;
+            modalTitle.textContent = "Редактирование";
+            modalSub.textContent = "Измени параметры или отметь выполнение.";
+            fEmoji.value = act.emoji || "";
+            fName.value = act.name || "";
+            fDesc.value = act.desc || "";
+            fRec.value = act.recDays;
+            fCrit.value = act.critDays;
+            editOnlyActions.hidden = false;
+            updateEmojiPreview();
+
+            const s = getStatus(act);
+            editStatusLine.hidden = false;
+            const lastStr = act.lastDone
+              ? new Date(act.lastDone).toLocaleString("ru-RU")
+              : "— никогда";
+            editStatusLine.innerHTML = `Последнее выполнение: <b>${lastStr}</b> · статус: <b>${s.label}</b> (${Math.round(s.percent)}%)`;
+          } else {
+            modalTitle.textContent = "Новая активность";
+            modalSub.textContent = "Заполни параметры — они попадут в реестр.";
+            fEmoji.value = "";
+            fName.value = "";
+            fDesc.value = "";
+            fRec.value = 3;
+            fCrit.value = 7;
+            editOnlyActions.hidden = true;
+            editStatusLine.hidden = true;
+            updateEmojiPreview();
+          }
+          overlay.hidden = false;
+          setTimeout(() => fName.focus(), 30);
+        }
+
+        function closeModal() {
+          overlay.hidden = true;
+          editingId = null;
+        }
+
+        document
+          .getElementById("addFabBtn")
+          .addEventListener("click", () => openModal(null));
+        document
+          .getElementById("cancelBtn")
+          .addEventListener("click", closeModal);
+        document
+          .getElementById("modalCloseBtn")
+          .addEventListener("click", closeModal);
+        // Модалка намеренно НЕ закрывается по клику вне неё и по Escape —
+        // только кнопкой «Отмена» или крестиком в шапке.
+
+        document.getElementById("saveBtn").addEventListener("click", () => {
+          const name = fName.value.trim();
+          const rec = parseInt(fRec.value, 10);
+          const crit = parseInt(fCrit.value, 10);
+
+          if (!name) {
+            alert("Укажи название активности.");
+            return;
+          }
+          if (!Number.isFinite(rec) || rec < 1) {
+            alert("Рекомендуемый интервал должен быть числом ≥ 1.");
+            return;
+          }
+          if (!Number.isFinite(crit) || crit < 1) {
+            alert("Крайний интервал должен быть числом ≥ 1.");
+            return;
+          }
+          if (crit <= rec) {
+            alert("Крайний интервал должен быть больше рекомендуемого.");
+            return;
+          }
+
+          if (editingId) {
+            const act = state.activities.find((a) => a.id === editingId);
+            if (act) {
+              act.emoji = fEmoji.value.trim() || "❔";
+              act.name = name;
+              act.desc = fDesc.value.trim();
+              act.recDays = rec;
+              act.critDays = crit;
+            }
+          } else {
+            state.activities.push({
+              id: uid(),
+              emoji: fEmoji.value.trim() || "❔",
+              name,
+              desc: fDesc.value.trim(),
+              recDays: rec,
+              critDays: crit,
+              lastDone: null,
+              createdAt: Date.now(),
+            });
+          }
+          saveState();
+          closeModal();
+          render();
+        });
+
+        document.getElementById("doneBtn").addEventListener("click", () => {
+          if (!editingId) return;
+          const act = state.activities.find((a) => a.id === editingId);
+          if (act) {
+            act.lastDone = Date.now();
+            saveState();
+          }
+          closeModal();
+          render();
+        });
+
+        document.getElementById("deleteBtn").addEventListener("click", () => {
+          if (!editingId) return;
+          const act = state.activities.find((a) => a.id === editingId);
+          if (!act) return;
+          if (confirm(`Удалить активность «${act.name}»? Это необратимо.`)) {
+            state.activities = state.activities.filter(
+              (a) => a.id !== editingId,
+            );
+            saveState();
+            closeModal();
+            render();
+          }
+        });
+
+        /* ---------- export / import ---------- */
+        document.getElementById("exportBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], {
+            type: "application/json",
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const dateStr = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `activities_export_${dateStr}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+
+        const fileInput = document.getElementById("fileInput");
+        document
+          .getElementById("importBtn")
+          .addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.activities)) {
+                alert(
+                  "Файл не похож на корректный экспорт: нет массива activities.",
+                );
+                return;
+              }
+              const valid = parsed.activities.every(
+                (a) =>
+                  a &&
+                  typeof a.name === "string" &&
+                  typeof a.recDays === "number" &&
+                  typeof a.critDays === "number",
+              );
+              if (!valid) {
+                alert("Файл содержит некорректные записи активностей.");
+                return;
+              }
+              const mode = confirm(
+                `Найдено активностей в файле: ${parsed.activities.length}.\n\nOK — заменить текущий реестр (${state.activities.length} шт.) импортированным.\nОтмена — добавить импортированные к текущим.`,
+              );
+              if (mode) {
+                state = { activities: parsed.activities };
+              } else {
+                const existingIds = new Set(state.activities.map((a) => a.id));
+                parsed.activities.forEach((a) => {
+                  if (!a.id || existingIds.has(a.id)) a.id = uid();
+                  state.activities.push(a);
+                });
+              }
+              saveState();
+              render();
+            } catch (err) {
+              alert("Не удалось прочитать файл: " + err.message);
+            } finally {
+              fileInput.value = "";
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        /* ---------- live refresh (бары "стареют" сами по себе) ---------- */
+        setInterval(render, 60000);
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
